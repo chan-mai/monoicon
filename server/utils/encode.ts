@@ -1,7 +1,5 @@
-// @ts-expect-error wasmモジュール
 import JXL_ENC_WASM from '@jsquash/jxl/codec/enc/jxl_enc.wasm';
 import encodeJxl, { init as initJxl } from '@jsquash/jxl/encode';
-// @ts-expect-error wasmモジュール
 import WEBP_ENC_WASM from '@jsquash/webp/codec/enc/webp_enc.wasm';
 import encodeWebp, { init as initWebp } from '@jsquash/webp/encode';
 import { encode as jpegEncode } from 'jpeg-js';
