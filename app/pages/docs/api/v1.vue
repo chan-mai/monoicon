@@ -16,7 +16,7 @@ const iconErrors = [
 ];
 
 const { data: palette } = await useAsyncData('docs-palette-v1', () => $fetch<PaletteResponse>('/api/v1/palette'));
-const samples = computed(() => (palette.value?.colors ?? []).slice(0, 4).map((c) => c.slice(1)));
+const samples = computed(() => (palette.value?.colors ?? []).slice(0, 4).map(c => c.slice(1)));
 
 const paletteExample = `{
 	"colors": [

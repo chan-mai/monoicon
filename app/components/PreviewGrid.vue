@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import PreviewMisskeyNote from './preview/MisskeyNote.vue';
 import PreviewMisskeyProfile from './preview/MisskeyProfile.vue';
-import PreviewTwitterTweet from './preview/TwitterTweet.vue';
 import PreviewTwitterProfile from './preview/TwitterProfile.vue';
+import PreviewTwitterTweet from './preview/TwitterTweet.vue';
 
 const { color } = useIcon();
 

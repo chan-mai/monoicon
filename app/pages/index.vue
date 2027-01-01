@@ -107,10 +107,10 @@ onMounted(() => {
 						<Icon name="lucide:loader-circle" class="h-8 w-8 animate-spin text-sub" />
 					</div>
 					<div
-						class="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-line bg-white/85 py-2 pl-2.5 pr-4 backdrop-blur"
+						class="absolute bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-line bg-white/85 py-2 pr-4 pl-2.5 backdrop-blur"
 					>
 						<span class="h-5 w-5 shrink-0 rounded-md border border-line" :style="{ backgroundColor: color }" />
-						<span class="whitespace-nowrap text-sm tracking-[0.1em]">{{ color }}</span>
+						<span class="text-sm tracking-[0.1em] whitespace-nowrap">{{ color }}</span>
 					</div>
 				</div>
 			</div>

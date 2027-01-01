@@ -1,10 +1,11 @@
 import * as v from 'valibot';
+
 import type { Rgb } from '../../utils/encode';
 
 const querySchema = v.object({
 	color: v.pipe(
 		v.string('Invalid color: expected 6-digit hex'),
-		v.transform((value) => value.replace(/^#/, '')),
+		v.transform(value => value.replace(/^#/, '')),
 		v.regex(/^[0-9a-f]{6}$/i, 'Invalid color: expected 6-digit hex'),
 		v.toLowerCase(),
 	),
@@ -21,7 +22,7 @@ const querySchema = v.object({
 	format: v.optional(v.picklist(['png', 'jpeg', 'webp', 'jxl'], 'Invalid format: expected png, jpeg, webp or jxl'), 'png'),
 });
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async event => {
 	const parsed = v.safeParse(querySchema, getQuery(event));
 	if (!parsed.success) {
 		throw createError({
@@ -30,7 +31,7 @@ export default defineEventHandler(async (event) => {
 		});
 	}
 	const { color, size } = parsed.output;
-	const format = FORMATS.find((f) => f.id === parsed.output.format) ?? DEFAULT_FORMAT;
+	const format = FORMATS.find(f => f.id === parsed.output.format) ?? DEFAULT_FORMAT;
 
 	const rgb: Rgb = [parseInt(color.slice(0, 2), 16), parseInt(color.slice(2, 4), 16), parseInt(color.slice(4, 6), 16)];
 

@@ -14,7 +14,7 @@ defineProps<{ color: string }>();
 				<button type="button" class="mt-3 rounded-full border border-[#cfd9de] px-4 py-1.5 font-bold">プロフィールを編集</button>
 			</div>
 			<div class="mt-2">
-				<p class="text-xl font-bold leading-6">ものくろ</p>
+				<p class="text-xl leading-6 font-bold">ものくろ</p>
 				<p class="text-[#536471]">@monoicon</p>
 			</div>
 			<p class="mt-3">単色アイコンを使っています。</p>

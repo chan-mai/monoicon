@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Popover, PopoverButton, PopoverPanel, RadioGroup, RadioGroupLabel, RadioGroupOption } from '@headlessui/vue';
-import * as v from 'valibot';
 import { converter, parse } from 'culori';
+import * as v from 'valibot';
 
 const HUE_GRADIENT = 'linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%)';
 
@@ -42,7 +42,7 @@ type ModeId = (typeof MODES)[number]['id'];
 const mode = ref<ModeId>('hex');
 const colorInput = ref('');
 const colorError = ref('');
-const currentMode = computed(() => MODES.find((m) => m.id === mode.value) ?? MODES[0]);
+const currentMode = computed(() => MODES.find(m => m.id === mode.value) ?? MODES[0]);
 
 const toRgbC = converter('rgb');
 const toHslC = converter('hsl');
@@ -126,7 +126,7 @@ function scheduleDrawLc() {
 	});
 }
 
-watch(lcCanvas, (cv) => {
+watch(lcCanvas, cv => {
 	if (!cv) return;
 	try {
 		lcCtx = cv.getContext('2d', { colorSpace: 'display-p3' });
@@ -179,13 +179,19 @@ function hslHuePointer(e: PointerEvent) {
 }
 
 function planePointer(e: PointerEvent) {
-	if (mode.value === 'oklch') lcPointer(e);
-	else hslPlanePointer(e);
+	if (mode.value === 'oklch') {
+		lcPointer(e);
+	} else {
+		hslPlanePointer(e);
+	}
 }
 
 function planeHuePointer(e: PointerEvent) {
-	if (mode.value === 'oklch') oklchHuePointer(e);
-	else hslHuePointer(e);
+	if (mode.value === 'oklch') {
+		oklchHuePointer(e);
+	} else {
+		hslHuePointer(e);
+	}
 }
 
 const planeHueGradient = computed(() => (mode.value === 'oklch' ? oklchHueGradient.value : HUE_GRADIENT));
@@ -210,7 +216,7 @@ const rgbTracks = computed(() => {
 
 function startRgbDrag(e: PointerEvent, ch: RgbChannel) {
 	const el = e.currentTarget as HTMLElement;
-	startDrag(e, (ev) => {
+	startDrag(e, ev => {
 		const rect = el.getBoundingClientRect();
 		rgbSt[ch] = Math.round(clampChannel((ev.clientX - rect.left) / rect.width) * 255);
 		commitRgb();
@@ -251,9 +257,13 @@ function hexToHsv(hex: string): { h: number; s: number; v: number } {
 	const d = max - min;
 	let h = 0;
 	if (d > 0) {
-		if (max === r) h = ((g - b) / d) % 6;
-		else if (max === g) h = (b - r) / d + 2;
-		else h = (r - g) / d + 4;
+		if (max === r) {
+			h = ((g - b) / d) % 6;
+		} else if (max === g) {
+			h = (b - r) / d + 2;
+		} else {
+			h = (r - g) / d + 4;
+		}
 		h *= 60;
 		if (h < 0) h += 360;
 	}
@@ -295,7 +305,7 @@ function hsvToHex(h: number, s: number, val: number): string {
 
 watch(
 	color,
-	(val) => {
+	val => {
 		if (val !== selfValue) {
 			colorInput.value = formatColorAs(val, mode.value);
 			colorError.value = '';
@@ -440,7 +450,7 @@ function startPlaneHueDrag(e: PointerEvent) {
 			<div class="mt-3 flex items-center gap-3">
 				<Popover class="relative">
 					<PopoverButton
-						class="block h-12 w-12 shrink-0 cursor-pointer rounded-2xl border border-line transition-transform duration-200 hover:scale-95 active:scale-90 focus:outline-none"
+						class="block h-12 w-12 shrink-0 cursor-pointer rounded-2xl border border-line transition-transform duration-200 hover:scale-95 focus:outline-none active:scale-90"
 						:style="{ backgroundColor: color }"
 						aria-label="Open color picker"
 					/>
@@ -515,7 +525,7 @@ function startPlaneHueDrag(e: PointerEvent) {
 							</template>
 							<div class="mt-4 flex items-center justify-between gap-2">
 								<span class="h-6 w-6 shrink-0 rounded-lg border border-line" :style="{ backgroundColor: color }" />
-								<span class="whitespace-nowrap text-xs tracking-[0.05em]">{{ color }}</span>
+								<span class="text-xs tracking-[0.05em] whitespace-nowrap">{{ color }}</span>
 							</div>
 						</PopoverPanel>
 					</transition>

@@ -7,7 +7,7 @@ const yearLabel = computed(() => {
 </script>
 
 <template>
-	<footer class="flex flex-col items-center gap-2 pb-6 pt-10 text-[11px] text-sub">
+	<footer class="flex flex-col items-center gap-2 pt-10 pb-6 text-[11px] text-sub">
 		<NuxtLink to="https://github.com/chan-mai/monoicon" target="_blank" aria-label="GitHub" class="transition-colors hover:text-ink">
 			<Icon name="lucide:github" class="h-4 w-4" />
 		</NuxtLink>

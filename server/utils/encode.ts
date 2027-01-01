@@ -1,10 +1,10 @@
-import { encode as jpegEncode } from 'jpeg-js';
-import encodeWebp, { init as initWebp } from '@jsquash/webp/encode';
+// @ts-expect-error wasmモジュール
+import JXL_ENC_WASM from '@jsquash/jxl/codec/enc/jxl_enc.wasm';
 import encodeJxl, { init as initJxl } from '@jsquash/jxl/encode';
 // @ts-expect-error wasmモジュール
 import WEBP_ENC_WASM from '@jsquash/webp/codec/enc/webp_enc.wasm';
-// @ts-expect-error wasmモジュール
-import JXL_ENC_WASM from '@jsquash/jxl/codec/enc/jxl_enc.wasm';
+import encodeWebp, { init as initWebp } from '@jsquash/webp/encode';
+import { encode as jpegEncode } from 'jpeg-js';
 
 export type Rgb = [number, number, number];
 

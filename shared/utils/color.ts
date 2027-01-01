@@ -1,5 +1,5 @@
-import * as v from 'valibot';
 import { converter, formatHex, parse } from 'culori';
+import * as v from 'valibot';
 
 const toRgb = converter('rgb');
 const toP3 = converter('p3');
@@ -7,7 +7,7 @@ const toP3 = converter('p3');
 export const cssColorSchema = v.pipe(
 	v.string('Invalid color: expected a CSS color'),
 	v.trim(),
-	v.check((s) => parse(s) !== undefined, 'Invalid color: expected a CSS color'),
+	v.check(s => parse(s) !== undefined, 'Invalid color: expected a CSS color'),
 );
 
 function clamp01(n: number): number {
@@ -19,7 +19,7 @@ export function isInSrgb(css: string): boolean {
 	const c = parse(css);
 	if (!c) return false;
 	const rgb = toRgb(c);
-	return [rgb.r, rgb.g, rgb.b].every((n) => n >= -1e-4 && n <= 1 + 1e-4);
+	return [rgb.r, rgb.g, rgb.b].every(n => n >= -1e-4 && n <= 1 + 1e-4);
 }
 
 // 表示近似用のsRGB HEX

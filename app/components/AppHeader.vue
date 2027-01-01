@@ -18,7 +18,7 @@ const menu = [
 				v-for="item in menu"
 				:key="item.to"
 				:to="item.to"
-				class="transition-colors hover:text-ink uppercase"
+				class="uppercase transition-colors hover:text-ink"
 				:class="(item.match ? route.path.startsWith(item.match) : route.path === item.to) ? 'text-ink' : 'text-sub'"
 			>
 				{{ item.label }}

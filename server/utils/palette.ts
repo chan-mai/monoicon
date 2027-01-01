@@ -26,7 +26,7 @@ function generateHues(): number[] {
 }
 
 export function generatePalette(): { colors: string[]; initial: string } {
-	const colors = generateHues().map((h) => hslToHex(h, 0.42 + Math.random() * 0.26, 0.83 + Math.random() * 0.08));
+	const colors = generateHues().map(h => hslToHex(h, 0.42 + Math.random() * 0.26, 0.83 + Math.random() * 0.08));
 	return {
 		colors,
 		initial: colors[Math.floor(Math.random() * colors.length)] ?? '#eadcf0',
@@ -40,14 +40,17 @@ function maxP3Chroma(l: number, h: number): number {
 	for (let i = 0; i < 20; i++) {
 		const mid = (lo + hi) / 2;
 		const p3 = toP3({ mode: 'oklch', l, c: mid, h });
-		if ([p3.r, p3.g, p3.b].every((n) => n >= 0 && n <= 1)) lo = mid;
-		else hi = mid;
+		if ([p3.r, p3.g, p3.b].every(n => n >= 0 && n <= 1)) {
+			lo = mid;
+		} else {
+			hi = mid;
+		}
 	}
 	return lo;
 }
 
 export function generatePaletteP3(): { colors: string[]; initial: string } {
-	const colors = generateHues().map((h) => {
+	const colors = generateHues().map(h => {
 		const l = 0.86 + Math.random() * 0.06;
 		const c = maxP3Chroma(l, h) * (0.55 + Math.random() * 0.4);
 		return `oklch(${(l * 100).toFixed(1)}% ${c.toFixed(3)} ${h.toFixed(1)})`;

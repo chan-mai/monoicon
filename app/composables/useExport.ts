@@ -8,12 +8,12 @@ export function useExport() {
 	// type=numberのv-modelは数値化されるためstring|number
 	const customSizeInput = useState<string | number>('export-custom-size', () => '');
 
-	const currentFormat = computed(() => FORMATS.find((f) => f.id === formatId.value) ?? DEFAULT_FORMAT);
+	const currentFormat = computed(() => FORMATS.find(f => f.id === formatId.value) ?? DEFAULT_FORMAT);
 
 	// sRGB外はPNGのみ書き出し可能
 	const colorInSrgb = computed(() => isInSrgb(color.value));
 
-	watch(colorInSrgb, (inSrgb) => {
+	watch(colorInSrgb, inSrgb => {
 		if (!inSrgb && formatId.value !== 'png') formatId.value = 'png';
 	});
 

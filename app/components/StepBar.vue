@@ -26,11 +26,11 @@ const emit = defineEmits<{ 'update:modelValue': [number] }>();
 						<template v-else>{{ i + 1 }}</template>
 					</span>
 					<span class="text-left">
-						<span class="block whitespace-nowrap font-display text-[9px] tracking-[0.15em] text-sub sm:text-[10px] sm:tracking-[0.2em]">
+						<span class="block font-display text-[9px] tracking-[0.15em] whitespace-nowrap text-sub sm:text-[10px] sm:tracking-[0.2em]">
 							STEP 0{{ i + 1 }}
 						</span>
 						<span
-							class="block whitespace-nowrap text-xs font-medium transition-colors sm:text-sm"
+							class="block text-xs font-medium whitespace-nowrap transition-colors sm:text-sm"
 							:class="i === modelValue ? 'text-ink' : 'text-sub group-hover:text-ink'"
 						>
 							{{ s.label }}

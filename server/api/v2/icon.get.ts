@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+
 import type { Rgb } from '../../utils/encode';
 
 const querySchema = v.object({
@@ -16,7 +17,7 @@ const querySchema = v.object({
 	format: v.optional(v.picklist(['png', 'jpeg', 'webp', 'jxl', 'ppm'], 'Invalid format: expected png, jpeg, webp, jxl or ppm'), 'png'),
 });
 
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async event => {
 	const parsed = v.safeParse(querySchema, getQuery(event));
 	if (!parsed.success) {
 		throw createError({
@@ -25,7 +26,7 @@ export default defineEventHandler(async (event) => {
 		});
 	}
 	const { color, size } = parsed.output;
-	const format = FORMATS.find((f) => f.id === parsed.output.format) ?? DEFAULT_FORMAT;
+	const format = FORMATS.find(f => f.id === parsed.output.format) ?? DEFAULT_FORMAT;
 
 	const inSrgb = isInSrgb(color);
 	if (!inSrgb && format.id !== 'png') {

@@ -1,30 +1,30 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "monoicon",
-  "main": ".output/server/index.mjs",
-  "compatibility_date": "2025-07-15",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "binding": "ASSETS",
-    "directory": ".output/public",
-  },
-  "routes": [
-    {
-      "pattern": "monoicon.mq1.dev",
-      "custom_domain": true,
-    },
-  ],
-  "observability": {
-    "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "invocation_logs": true,
-      "persist": true,
-    },
-    "traces": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "persist": true,
-    },
-  },
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "monoicon",
+	"main": ".output/server/index.mjs",
+	"compatibility_date": "2025-07-15",
+	"compatibility_flags": ["nodejs_compat"],
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".output/public",
+	},
+	"routes": [
+		{
+			"pattern": "monoicon.mq1.dev",
+			"custom_domain": true,
+		},
+	],
+	"observability": {
+		"logs": {
+			"enabled": true,
+			"head_sampling_rate": 1,
+			"invocation_logs": true,
+			"persist": true,
+		},
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 1,
+			"persist": true,
+		},
+	},
 }

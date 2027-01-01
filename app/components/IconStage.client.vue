@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gsap } from 'gsap';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const props = defineProps<{ color: string; step: number; pulse?: number }>();
 const emit = defineEmits<{ ready: [] }>();
@@ -266,11 +266,11 @@ function init(el: HTMLDivElement): () => void {
 
 	const stopStep = watch(
 		() => props.step,
-		(s) => applyStep(s, true),
+		s => applyStep(s, true),
 	);
 	const stopColor = watch(
 		() => props.color,
-		(hex) => applyColor(hex, true),
+		hex => applyColor(hex, true),
 	);
 	// ダウンロード完了時のバウンス
 	const stopPulse = watch(
@@ -363,7 +363,7 @@ function init(el: HTMLDivElement): () => void {
 let cleanup: (() => void) | null = null;
 const stopWait = watch(
 	host,
-	(el) => {
+	el => {
 		if (el && !cleanup) cleanup = init(el);
 	},
 	{ immediate: true, flush: 'post' },
