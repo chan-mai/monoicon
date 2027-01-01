@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+import { toV2Error } from '../utils/problem';
 
 export function useExport() {
 	const { color } = useIcon();
@@ -56,6 +57,8 @@ export function useExport() {
 			a.click();
 			URL.revokeObjectURL(url);
 			downloadCount.value++;
+		} catch (err) {
+			throw await toV2Error(err);
 		} finally {
 			downloading.value = false;
 		}

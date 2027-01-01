@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { gsap } from 'gsap';
 import Lenis from 'lenis';
-
-const { color, palette } = useIcon();
+const { color, initPalette } = useIcon();
 const { resolvedSize, downloading, downloadCount, download } = useExport();
+const downloadError = ref('');
 
-await useAsyncData('palette-init', async () => {
-	if (palette.value.length === 0) {
-		const res = await $fetch<PaletteResponse>('/api/v2/palette');
-		palette.value = res.colors;
-		color.value = res.initial;
+async function onDownload() {
+	downloadError.value = '';
+	try {
+		await download();
+	} catch (err) {
+		downloadError.value = err instanceof Error ? err.message : '画像を保存できませんでした';
 	}
-	return true;
-});
+}
+
+await useAsyncData('palette-init', () => initPalette());
 
 const step = ref(0);
 const stageReady = ref(false);
@@ -126,43 +128,44 @@ onMounted(() => {
 						</div>
 					</Transition>
 				</div>
-				<div
-					class="sticky bottom-10 z-10 mt-10 flex items-center justify-between rounded-2xl border border-line bg-white/75 px-4 py-3 backdrop-blur"
-				>
-					<button
-						v-if="step > 0"
-						type="button"
-						class="inline-flex items-center gap-2 rounded-full border-none px-5 py-3 text-sm font-medium text-sub transition-colors hover:text-ink"
-						@click="step--"
-					>
-						<Icon name="lucide:chevron-left" class="h-4 w-4" />
-						戻る
-					</button>
-					<span v-else />
-					<button
-						v-if="step < 2"
-						type="button"
-						class="inline-flex items-center gap-2 rounded-full border-none bg-ink px-6 py-3 text-sm font-medium text-white transition-opacity hover:opacity-85"
-						@click="step++"
-					>
-						次へ
-						<Icon name="lucide:chevron-right" class="h-4 w-4" />
-					</button>
-					<button
-						v-else
-						ref="downloadButton"
-						type="button"
-						:disabled="!resolvedSize || downloading"
-						class="inline-flex items-center gap-2 rounded-full border-none bg-ink px-6 py-3 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-40"
-						@click="download"
-					>
-						<Icon
-							:name="downloading ? 'lucide:loader-circle' : justDownloaded ? 'lucide:check' : 'lucide:download'"
-							class="h-4 w-4"
-							:class="downloading && 'animate-spin'"
-						/>
-						{{ justDownloaded ? '保存しました' : 'ダウンロード' }}
-					</button>
+				<div class="sticky bottom-10 z-10 mt-10">
+					<p v-if="downloadError" class="mb-2 px-4 text-xs text-[#c0442e]">{{ downloadError }}</p>
+					<div class="flex items-center justify-between rounded-2xl border border-line bg-white/75 px-4 py-3 backdrop-blur">
+						<button
+							v-if="step > 0"
+							type="button"
+							class="inline-flex items-center gap-2 rounded-full border-none px-5 py-3 text-sm font-medium text-sub transition-colors hover:text-ink"
+							@click="step--"
+						>
+							<Icon name="lucide:chevron-left" class="h-4 w-4" />
+							戻る
+						</button>
+						<span v-else />
+						<button
+							v-if="step < 2"
+							type="button"
+							class="inline-flex items-center gap-2 rounded-full border-none bg-ink px-6 py-3 text-sm font-medium text-white transition-opacity hover:opacity-85"
+							@click="step++"
+						>
+							次へ
+							<Icon name="lucide:chevron-right" class="h-4 w-4" />
+						</button>
+						<button
+							v-else
+							ref="downloadButton"
+							type="button"
+							:disabled="!resolvedSize || downloading"
+							class="inline-flex items-center gap-2 rounded-full border-none bg-ink px-6 py-3 text-sm font-medium text-white transition-opacity hover:opacity-85 disabled:opacity-40"
+							@click="onDownload"
+						>
+							<Icon
+								:name="downloading ? 'lucide:loader-circle' : justDownloaded ? 'lucide:check' : 'lucide:download'"
+								class="h-4 w-4"
+								:class="downloading && 'animate-spin'"
+							/>
+							{{ justDownloaded ? '保存しました' : 'ダウンロード' }}
+						</button>
+					</div>
 				</div>
 			</div>
 		</section>

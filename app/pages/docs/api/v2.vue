@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { toV2Error } from '../../../utils/problem';
+
 useHead({ title: 'API Docs | monoicon' });
 useIntro();
 
@@ -9,19 +11,58 @@ const iconParams = [
 	{ name: 'download', type: 'flag', required: false, desc: '付与するとContent-Disposition: attachmentで応答' },
 ];
 
-const iconErrors = [
-	'Invalid color: expected a CSS color',
-	'Invalid size: expected integer between 1 and 2048',
-	'Invalid format: expected png, jpeg, webp, jxl or ppm',
-	'Color is outside the sRGB gamut; use format=png',
-];
-
 const paletteParams = [{ name: 'gamut', type: 'string', required: false, desc: 'srgb / display-p3のいずれか。既定値はsrgb' }];
 
-const paletteErrors = ['Invalid gamut: expected srgb or display-p3'];
+const errorFields = [
+	{ name: 'type', desc: 'エラーコードに対応するURI' },
+	{ name: 'status', desc: 'HTTPステータスコード' },
+	{ name: 'code', desc: 'domain.reason形式のエラー識別子' },
+	{ name: 'detail', desc: '詳細' },
+	{ name: 'instance', desc: 'リクエストID' },
+	{
+		name: 'errors',
+		desc: 'パラメータごとのエラー配列であり、各要素はcodeとpointer(対象パラメータのJSON Pointer)を持ち、補足値を持つコードの場合のみparamsを含む',
+	},
+];
 
-const { data: palette } = await useAsyncData('docs-palette-v2', () => $fetch<PaletteResponse>('/api/v2/palette'));
+const errorCodes = [
+	{ code: 'validation.failed', desc: 'パラメータ検証失敗' },
+	{ code: 'validation.required', desc: '必須パラメータが未指定' },
+	{ code: 'validation.invalid_color', desc: '不正なCSSカラー文字列' },
+	{
+		code: 'validation.invalid_size',
+		desc: 'sizeが1-2048の整数でない',
+	},
+	{
+		code: 'validation.invalid_format',
+		desc: '対応外のformat',
+	},
+	{ code: 'validation.invalid_gamut', desc: 'gamutがsrgbまたはdisplay-p3でない' },
+	{ code: 'validation.invalid_value', desc: 'その他のパラメータ値が不正' },
+	{ code: 'icon.color_outside_srgb', desc: 'sRGB色域外の色に対してformat=png以外を指定した' },
+	{ code: 'internal.unexpected', desc: '想定外の内部エラー' },
+];
+
+const errorExample = `{
+	"type": "https://monoicon.mq1.dev/problems/validation.failed",
+	"status": 400,
+	"code": "validation.failed",
+	"detail": "One or more query parameters are invalid",
+	"instance": "urn:request:9f2c8d6e-1a3b-4c5d-8e7f-0a1b2c3d4e5f",
+	"errors": [
+		{ "code": "validation.invalid_size", "pointer": "/size", "params": { "min": 1, "max": 2048 } }
+	]
+}`;
+
+const { data: palette, error: paletteError } = await useAsyncData('docs-palette-v2', async () => {
+	try {
+		return await $fetch<PaletteResponse>('/api/v2/palette');
+	} catch (err) {
+		throw await toV2Error(err);
+	}
+});
 const samples = computed(() => (palette.value?.colors ?? []).slice(0, 4));
+const paletteErrorMessage = computed(() => paletteError.value?.message ?? '');
 
 const paletteExample = `{
 	"colors": [
@@ -48,7 +89,7 @@ const paletteExample = `{
 		<section class="mt-12" data-intro>
 			<h2 class="font-mono text-lg font-semibold">GET /api/v2/icon</h2>
 			<p class="mt-2 text-sm leading-7 text-sub">
-				指定した1色で塗りつぶした正方形の画像をレスポンスします。色はCSSカラー文字列で指定できます。 sRGB色域外の色はDisplay
+				指定した1色で塗りつぶした正方形の画像をレスポンスします。色はCSSカラー文字列で指定します。 sRGB色域外の色はDisplay
 				P3のPNG(cICPチャンク付き)として出力します。この場合format=png以外は400をレスポンスします。
 			</p>
 
@@ -71,13 +112,10 @@ const paletteExample = `{
 				画像バイナリ(image/png, image/jpeg, image/webp, image/jxl, image/x-portable-pixmap)をレスポンスします。<code
 					class="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-xs"
 					>Cache-Control: public, max-age=31536000, immutable</code
-				>が付与されます。パラメータが不正な場合は400と以下のいずれかのメッセージをレスポンスします。
+				>が付与されます。パラメータが不正な場合は400と<code class="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-xs"
+					>application/problem+json</code
+				>をレスポンスします。詳細は下記のErrorsを参照してください。
 			</p>
-			<ul class="mt-2 space-y-1">
-				<li v-for="e in iconErrors" :key="e">
-					<code class="font-mono text-xs text-sub">{{ e }}</code>
-				</li>
-			</ul>
 
 			<h3 class="mt-6 text-[11px] font-medium tracking-[0.2em] text-sub">EXAMPLE</h3>
 			<pre
@@ -96,13 +134,14 @@ const paletteExample = `{
 				/>
 				<p class="text-xs text-sub">* 本APIで生成した画像</p>
 			</div>
+			<p v-if="paletteErrorMessage" class="mt-4 text-xs text-[#c0442e]">{{ paletteErrorMessage }}</p>
 		</section>
 
 		<section class="mt-12" data-intro>
 			<h2 class="font-mono text-lg font-semibold">GET /api/v2/palette</h2>
 			<p class="mt-2 text-sm leading-7 text-sub">
 				ランダムパレット12色と初期選択色をレスポンスします。gamut=srgbはHEX、gamut=display-p3はDisplay
-				P3色域を基準としたoklch()文字列を返します。後者はsRGB色域外の色を含む場合があります。
+				P3色域を基準としたoklch()文字列です。後者はsRGB色域外の色を含む場合があります。
 			</p>
 
 			<h3 class="mt-6 text-[11px] font-medium tracking-[0.2em] text-sub">QUERY PARAMETERS</h3>
@@ -120,12 +159,10 @@ const paletteExample = `{
 			</div>
 
 			<h3 class="mt-6 text-[11px] font-medium tracking-[0.2em] text-sub">RESPONSE</h3>
-			<p class="mt-2 text-sm leading-7 text-sub">パラメータが不正な場合は400と以下のメッセージをレスポンスします。</p>
-			<ul class="mt-2 space-y-1">
-				<li v-for="e in paletteErrors" :key="e">
-					<code class="font-mono text-xs text-sub">{{ e }}</code>
-				</li>
-			</ul>
+			<p class="mt-2 text-sm leading-7 text-sub">
+				パラメータが不正な場合は400と<code class="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-xs">application/problem+json</code
+				>をレスポンスします。詳細は下記のErrorsを参照してください。
+			</p>
 			<pre
 				class="mt-3 overflow-x-auto rounded-2xl border border-line bg-white p-5 font-mono text-xs leading-6"
 			><code>{{ paletteExample }}</code></pre>
@@ -134,6 +171,38 @@ const paletteExample = `{
 			<pre
 				class="mt-3 overflow-x-auto rounded-2xl border border-line bg-white p-5 font-mono text-xs leading-6"
 			><code>curl "https://monoicon.mq1.dev/api/v2/palette?gamut=display-p3"</code></pre>
+		</section>
+
+		<section id="errors" class="mt-12" data-intro>
+			<h2 class="font-mono text-lg font-semibold">Errors</h2>
+			<p class="mt-2 text-sm leading-7 text-sub">
+				エラーレスポンスは<code class="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-xs">application/problem+json</code
+				>形式です。エラーの種類は<code class="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-xs">code</code>、パラメータごとの詳細は<code
+					class="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-xs"
+					>errors</code
+				>に含まれます。
+			</p>
+
+			<h3 class="mt-6 text-[11px] font-medium tracking-[0.2em] text-sub">FIELDS</h3>
+			<div class="mt-3 overflow-hidden rounded-2xl border border-line bg-white">
+				<div v-for="f in errorFields" :key="f.name" class="border-b border-line px-5 py-4 last:border-b-0">
+					<code class="font-mono text-sm font-semibold">{{ f.name }}</code>
+					<p class="mt-1.5 text-sm text-sub">{{ f.desc }}</p>
+				</div>
+			</div>
+
+			<h3 class="mt-6 text-[11px] font-medium tracking-[0.2em] text-sub">CODES</h3>
+			<div class="mt-3 overflow-hidden rounded-2xl border border-line bg-white">
+				<div v-for="e in errorCodes" :key="e.code" class="border-b border-line px-5 py-4 last:border-b-0">
+					<code class="font-mono text-sm font-semibold">{{ e.code }}</code>
+					<p class="mt-1.5 text-sm text-sub">{{ e.desc }}</p>
+				</div>
+			</div>
+
+			<h3 class="mt-6 text-[11px] font-medium tracking-[0.2em] text-sub">EXAMPLE</h3>
+			<pre
+				class="mt-3 overflow-x-auto rounded-2xl border border-line bg-white p-5 font-mono text-xs leading-6"
+			><code>{{ errorExample }}</code></pre>
 		</section>
 	</main>
 </template>

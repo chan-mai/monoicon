@@ -1,0 +1,18 @@
+export const ERROR_MESSAGES: Record<string, string> = {
+	'errors.validation.failed': 'パラメータが不正です',
+	'errors.validation.required': '必須パラメータが指定されていません',
+	'errors.validation.invalid_color': 'colorの指定が不正です',
+	'errors.validation.invalid_size': 'sizeは{min}〜{max}の整数で指定してください',
+	'errors.validation.invalid_format': 'formatの指定が不正です',
+	'errors.validation.invalid_gamut': 'gamutの指定が不正です',
+	'errors.validation.invalid_value': 'パラメータの値が不正です',
+	'errors.validation._default': 'パラメータが不正です',
+	'errors.icon.color_outside_srgb': 'sRGB色域外の色はformat=pngでのみ出力できます',
+	'errors.icon._default': '画像の生成に失敗しました',
+	'errors.internal.unexpected': 'サーバで予期しないエラーが発生しました',
+	'errors.internal.unavailable': 'サーバが一時的に利用できません',
+	'errors.internal._default': 'サーバでエラーが発生しました',
+	'errors._4xx': 'リクエストが不正です',
+	'errors._5xx': 'サーバでエラーが発生しました',
+	'errors._unknown': 'エラーが発生しました',
+};

@@ -5,18 +5,7 @@ import * as v from 'valibot';
 
 const HUE_GRADIENT = 'linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%)';
 
-const { color, palette, gamut, regeneratePalette } = useIcon();
-
-const regenerating = ref(false);
-
-async function onRegenerate() {
-	regenerating.value = true;
-	try {
-		await regeneratePalette();
-	} finally {
-		regenerating.value = false;
-	}
-}
+const { color, palette, gamut, paletteError, regenerating, regeneratePalette } = useIcon();
 
 // パレット色域
 const GAMUTS = [
@@ -26,8 +15,7 @@ const GAMUTS = [
 
 async function switchGamut(g: PaletteGamut) {
 	if (gamut.value === g || regenerating.value) return;
-	gamut.value = g;
-	await onRegenerate();
+	await regeneratePalette(g);
 }
 
 // 入力モード
@@ -78,6 +66,18 @@ const lch = reactive({ l: 0.8, c: 0.1, h: 340 });
 const hslSt = reactive({ h: 340, s: 0.5, l: 0.8 });
 const rgbSt = reactive({ r: 224, g: 113, b: 154 });
 const toP3C = converter('p3');
+
+// 共通の引数・戻り値型を与えて、色域ごとの変換関数をユニオン型にせずに扱う
+type LcSample = { mode: 'oklch'; l: number; c: number; h: number } | { mode: 'hsl'; h: number; s: number; l: number };
+
+interface RgbChannels {
+	r: number;
+	g: number;
+	b: number;
+}
+
+const toRgbChannels = (input: LcSample): RgbChannels => toRgbC(input);
+const toP3Channels = (input: LcSample): RgbChannels => toP3C(input);
 const lcWrap = ref<HTMLDivElement>();
 const lcCanvas = ref<HTMLCanvasElement>();
 const oklchHueEl = ref<HTMLDivElement>();
@@ -99,7 +99,7 @@ function drawLc() {
 	if (!cv || !lcCtx) return;
 	const w = cv.width;
 	const h = cv.height;
-	const conv = lcP3 ? toP3C : toRgbC;
+	const conv = lcP3 ? toP3Channels : toRgbChannels;
 	const img = lcP3 ? lcCtx.createImageData(w, h, { colorSpace: 'display-p3' }) : lcCtx.createImageData(w, h);
 	const data = img.data;
 	const isOklch = mode.value === 'oklch';
@@ -413,13 +413,14 @@ function startPlaneHueDrag(e: PointerEvent) {
 						type="button"
 						:disabled="regenerating"
 						class="inline-flex items-center gap-1.5 border-none text-xs font-medium text-sub transition-colors hover:text-ink disabled:opacity-60"
-						@click="onRegenerate"
+						@click="regeneratePalette()"
 					>
 						<Icon name="lucide:refresh-cw" class="h-3.5 w-3.5" :class="regenerating && 'animate-spin'" />
 						Change
 					</button>
 				</div>
 			</div>
+			<p v-if="paletteError" class="mt-3 text-xs text-[#c0442e]">{{ paletteError }}</p>
 			<div class="mt-3 grid grid-cols-6 gap-2.5 sm:gap-3">
 				<RadioGroupOption v-for="(c, i) in palette" :key="i" v-slot="{ checked }" :value="c" class="cursor-pointer focus:outline-none">
 					<span

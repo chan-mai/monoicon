@@ -11,9 +11,10 @@
 		"postinstall": "nuxt prepare",
 		"lint": "oxlint",
 		"lint:fix": "oxlint --fix",
+		"check:errors": "node scripts/check-error-catalog.mjs",
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
-		"typecheck": "tsrs --build --noEmit --fast",
+		"typecheck": "tsrs --build --noEmit --fast && vue-tsc --noEmit -p .nuxt/tsconfig.app.json",
 		"deploy": "nuxt build && wrangler deploy"
 	},
 	"dependencies": {
@@ -45,6 +46,8 @@
 		"oxlint": "^1.100.0",
 		"tailwindcss": "^4.3.3",
 		"tsrs": "^7.1.1",
+		"typescript": "~5.9.3",
+		"vue-tsc": "^3.4.5",
 		"wrangler": "^4.135.0"
 	},
 	"packageManager": "pnpm@11.25.0"
